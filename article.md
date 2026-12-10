@@ -2,7 +2,7 @@
 title: I Traced a Two-Turn AI Agent with Sentry — the Empty Response Was the Useful Signal
 published: true
 description: A real Python agent, three LLM calls, one RSS tool, and the Sentry trace that exposed rate limits, reasoning-token exhaustion, and a model-routing gotcha.
-tags: sentry, ai, python, observability
+tags: sentrychallenge, sentry, ai, python
 cover_image: https://raw.githubusercontent.com/jeffreyturov-dev/release-watch-agent/main/artifacts/sentry-trace-final.png
 ---
 
@@ -15,6 +15,8 @@ I built it to test a question I have had with agent debugging: when an answer go
 The answer was yes, and the most useful trace came from a response that looked “successful” at the HTTP layer but contained no visible answer.
 
 {% embed https://github.com/jeffreyturov-dev/release-watch-agent %}
+
+**Working demo:** the [public Release Watch Agent repository](https://github.com/jeffreyturov-dev/release-watch-agent) contains the runnable agent, one-command setup, tests, real run report, and Sentry screenshots. It calls live RSS and a live model; no login or test credentials are needed to inspect the code and evidence.
 
 The successful run produced:
 
@@ -128,6 +130,10 @@ My cost estimate is intentionally boring in this run: all selected routes were f
 4. **Treat empty visible output as a failure mode.** A completed request can still be an unsuccessful turn.
 5. **Conversation IDs and trace IDs solve different problems.** My two turns share one trace here, but the conversation UUID is what makes the transcript semantics explicit and would also group turns across separate traces.
 6. **Prompt capture is a deliberate privacy choice.** I enabled it because the only tool input is a public blog feed. A production agent should disable input/output collection wherever prompts can contain secrets or personal data.
+
+## Bonus: Conversations and Wasted Tokens
+
+The **Conversations** view was the bonus feature that made the debugging story click. It grouped the initial investigation, the real `get_apify_blog` call, and the follow-up planning answer into one transcript. The failing free-router attempt also made wasted output visible: one turn spent 900 output tokens and 24.53 seconds without producing a usable visible answer. Seeing that beside the successful `stop` responses gave me a concrete regression check, not just a vague sense that the model was “being weird.”
 
 ## Try It
 
