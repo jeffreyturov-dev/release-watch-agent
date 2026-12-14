@@ -45,13 +45,23 @@ The command runs two turns in one Conversation, flushes Sentry, and writes a loc
 
 The example sets `data_collection={"gen_ai": {"inputs": True, "outputs": True}}` so prompts and outputs are visible in Sentry, as the challenge requires. It uses public blog content and a synthetic user ID only. For a production agent, disable input/output collection where appropriate and never paste secrets or personal data into prompts.
 
+## Evidence guards
+
+Transport success is not treated as a successful turn. The agent now:
+
+- rejects malformed RSS, zero-entry feeds and off-host redirects before another model call;
+- distinguishes a valid empty time window (`no_matching_posts`) from a broken feed;
+- records both original and final URLs, with conservative canonicalization that preserves identifying query parameters;
+- requires item-level citations to belong to the fetched payload and the requested window;
+- records visible characters, reasoning tokens, finish reason and the actual response model on every model call.
+
 ## Tests
 
 ```bash
 pytest -q
 ```
 
-Tests cover RSS date filtering, tool argument validation, metrics aggregation and the tool-schema contract. The integration run is separate and requires the two environment variables above.
+The 21 tests cover RSS filtering, valid-empty versus broken feeds, redirect receipts, model-call stopping points, citation grounding/window eligibility (including follow-up turns), URL canonicalization, empty/truncated visible-output metrics, tool argument validation and cost aggregation. The integration run is separate and requires the two environment variables above.
 
 ## References
 
