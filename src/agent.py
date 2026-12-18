@@ -176,7 +176,8 @@ def _assert_same_host(original_url: str, final_url: str, evidence_kind: str) -> 
         )
 
 
-def get_apify_blog(hours: int, limit: int) -> dict[str, Any]:
+def get_apify_blog(hours: int, limit: int, now: dt.datetime | None = None) -> dict[str, Any]:
+    """Fetch live evidence; optional clock injection keeps fixture-based tests deterministic."""
     started = time.monotonic()
     request = urllib.request.Request(RSS_URL, headers={'User-Agent': 'ReleaseWatchAgent/1.1 (+public demo)'})
     with urllib.request.urlopen(request, timeout=30) as response:
@@ -184,7 +185,7 @@ def get_apify_blog(hours: int, limit: int) -> dict[str, Any]:
         source_final_url = _response_url(response, RSS_URL)
         http_status = getattr(response, 'status', 200)
     _assert_same_host(RSS_URL, source_final_url, 'RSS feed')
-    parsed = parse_rss_document(xml_text, hours, limit)
+    parsed = parse_rss_document(xml_text, hours, limit, now=now)
 
     # Record each item's post-redirect receipt. Off-host evidence is rejected before
     # another model call, rather than being treated as the URL originally cited.

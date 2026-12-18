@@ -139,7 +139,7 @@ def test_item_off_host_redirect_is_rejected(monkeypatch):
 
     monkeypatch.setattr(agent.urllib.request, 'urlopen', fetch)
     with pytest.raises(agent.EvidenceRedirectError, match='RSS item'):
-        agent.get_apify_blog(168, 8)
+        agent.get_apify_blog(168, 8, now=NOW)
 
 
 def test_item_final_url_is_recorded(monkeypatch):
@@ -150,7 +150,7 @@ def test_item_final_url_is_recorded(monkeypatch):
         return FakeHTTPResponse(b'<html>', 'https://example.com/fresh')
 
     monkeypatch.setattr(agent.urllib.request, 'urlopen', fetch)
-    result = agent.get_apify_blog(168, 8)
+    result = agent.get_apify_blog(168, 8, now=NOW)
     assert result['entries'][0]['url'] == 'https://example.com/fresh'
     assert result['entries'][0]['final_url'] == 'https://example.com/fresh'
     assert result['source_final_url'] == agent.RSS_URL
